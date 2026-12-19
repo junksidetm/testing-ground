@@ -9,7 +9,6 @@ on:
         type: choice
         options:
           - 'Paisa Unrestricted Mod'
-          - 'LongShotPDF'
           - 'Pix Material You Icon Pack Mod'
           - 'Both / All Apps'
         default: 'Paisa Unrestricted Mod'
@@ -74,15 +73,7 @@ jobs:
       - name: Detect Versions & Configure Release Title
         id: meta
         run: |
-          # 1. Detect LongShotPDF version
-          LONGSHOT_VER=$(grep 'versionName = ' LongShotPDF/app/build.gradle.kts | head -n 1 | sed -E 's/.*"([^"]+)".*/\1/')
-          if [ -z "$LONGSHOT_VER" ]; then
-            LONGSHOT_VER="1.1.0"
-          fi
-          echo "LONGSHOT_VER=$LONGSHOT_VER" >> $GITHUB_OUTPUT
-          echo "LongShotPDF version: $LONGSHOT_VER"
-
-          # 2. Detect Pix Material You version
+          # 1. Detect Pix Material You version
           if [ -f "Pix Material You Icon Pack Mod/version.txt" ]; then
             ICONPACK_VER=$(tr -d '\r\n' < "Pix Material You Icon Pack Mod/version.txt")
           else
@@ -91,7 +82,7 @@ jobs:
           echo "ICONPACK_VER=$ICONPACK_VER" >> $GITHUB_OUTPUT
           echo "Pix Material You version: $ICONPACK_VER"
 
-          # 3. Detect Paisa Unrestricted version
+          # 2. Detect Paisa Unrestricted version
           PAISA_VER=$(grep '^version: ' paisa-mod/pubspec.yaml | head -n 1 | sed -E 's/version: ([0-9.]+).*/\1/')
           if [ -z "$PAISA_VER" ]; then
             PAISA_VER="6.0.0"
@@ -99,7 +90,7 @@ jobs:
           echo "PAISA_VER=$PAISA_VER" >> $GITHUB_OUTPUT
           echo "Paisa Unrestricted version: $PAISA_VER"
 
-          # 4. Determine Tag & Title (Strict GEMINI.md Release Title Mandate: Title MUST EXACTLY match the tag)
+          # 3. Determine Tag & Title (Strict GEMINI.md Release Title Mandate: Title MUST EXACTLY match the tag)
           UPDATED_APP="${{ inputs.updated_app }}"
           CUSTOM_TAG="${{ inputs.release_tag }}"
 
@@ -107,10 +98,8 @@ jobs:
             FINAL_TAG="$CUSTOM_TAG"
           elif [ "$UPDATED_APP" = "Pix Material You Icon Pack Mod" ]; then
             FINAL_TAG="v$ICONPACK_VER"
-          elif [ "$UPDATED_APP" = "Paisa Unrestricted Mod" ]; then
-            FINAL_TAG="v$PAISA_VER"
           else
-            FINAL_TAG="v$LONGSHOT_VER"
+            FINAL_TAG="v$PAISA_VER"
           fi
 
           # Strict Mandate: Release Title MUST simply and solely be the tag string: v<Version>
@@ -120,35 +109,11 @@ jobs:
           echo "RELEASE_TITLE=$RELEASE_TITLE" >> $GITHUB_OUTPUT
 
       # -------------------------------------------------------------------------
-      # BUILD APP 1: LongShotPDF
+      # Note: LongShotPDF graduated to https://github.com/junksidetm/LongShotPDF
       # -------------------------------------------------------------------------
-      - name: Build LongShotPDF Release APK
-        env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        run: |
-          OUTPUT_LONGSHOT_APK="LongShot-PDF-v${{ steps.meta.outputs.LONGSHOT_VER }}.apk"
-          
-          if [ "${{ inputs.updated_app }}" = "LongShotPDF" ] || [ "${{ inputs.updated_app }}" = "Both / All Apps" ]; then
-            chmod +x gradlew
-            ./gradlew :app:assembleRelease --no-daemon --stacktrace
-            BUILT_APK=$(find LongShotPDF/app/build/outputs/apk/release app/build/outputs/apk/release -name "*.apk" 2>/dev/null | head -n 1)
-            cp "$BUILT_APK" "$OUTPUT_LONGSHOT_APK"
-          else
-            echo "LongShotPDF was not updated. Attempting to download current stable release asset..."
-            if gh release download --pattern "LongShot-PDF-*.apk" --output "$OUTPUT_LONGSHOT_APK"; then
-              echo "Downloaded stable $OUTPUT_LONGSHOT_APK"
-            else
-              echo "Fallback: Compiling LongShotPDF from source..."
-              chmod +x gradlew
-              ./gradlew :app:assembleRelease --no-daemon --stacktrace
-              BUILT_APK=$(find LongShotPDF/app/build/outputs/apk/release app/build/outputs/apk/release -name "*.apk" 2>/dev/null | head -n 1)
-              cp "$BUILT_APK" "$OUTPUT_LONGSHOT_APK"
-            fi
-          fi
-          echo "LONGSHOT_APK=$OUTPUT_LONGSHOT_APK" >> $GITHUB_OUTPUT
 
       # -------------------------------------------------------------------------
-      # BUILD APP 2: Pix Material You Icon Pack Mod
+      # BUILD APP 1: Pix Material You Icon Pack Mod
       # -------------------------------------------------------------------------
       - name: Build Pix Material You Icon Pack Mod
         env:
@@ -225,7 +190,6 @@ jobs:
           TITLE="${{ steps.meta.outputs.RELEASE_TITLE }}"
           UPDATED_APP="${{ inputs.updated_app }}"
           CUSTOM_NOTES="${{ inputs.custom_notes }}"
-          LONGSHOT_APK="LongShot-PDF-v${{ steps.meta.outputs.LONGSHOT_VER }}.apk"
           ICONPACK_APK="Pix-Material-You-v${{ steps.meta.outputs.ICONPACK_VER }}-Modded.apk"
           PAISA_APK="Paisa-Unrestricted-v${{ steps.meta.outputs.PAISA_VER }}.apk"
 
@@ -241,9 +205,6 @@ jobs:
           fi
           echo "" >> $NOTES_FILE
           echo "### 📦 Bundled Application Deliverables" >> $NOTES_FILE
-          if [ -f "$LONGSHOT_APK" ]; then
-            echo "* `$LONGSHOT_APK` — LongShotPDF (v${{ steps.meta.outputs.LONGSHOT_VER }})" >> $NOTES_FILE
-          fi
           if [ -f "$ICONPACK_APK" ]; then
             echo "* `$ICONPACK_APK` — Pix Material You Icon Pack (v${{ steps.meta.outputs.ICONPACK_VER }})" >> $NOTES_FILE
           fi
@@ -255,7 +216,6 @@ jobs:
 
           # Upload or create release
           ASSETS_TO_UPLOAD=()
-          if [ -f "$LONGSHOT_APK" ]; then ASSETS_TO_UPLOAD+=("$LONGSHOT_APK"); fi
           if [ -f "$ICONPACK_APK" ]; then ASSETS_TO_UPLOAD+=("$ICONPACK_APK"); fi
           if [ -f "$PAISA_APK" ]; then ASSETS_TO_UPLOAD+=("$PAISA_APK"); fi
 

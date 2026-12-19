@@ -11,18 +11,10 @@ A multi-application incubation, testing, and reverse-engineering hub for Android
 
 Each application in this repository is maintained inside its own self-contained folder:
 
-### 1. [LongShotPDF/](LongShotPDF/)
-* **Type:** Native Android Application
-* **Framework:** Kotlin + Jetpack Compose (Material 3 Expressive)
-* **Package ID:** `com.mrdarksidetm.longshotpdf`
-* **Current Version:** `v1.0.5`
-* **Artifact:** `LongShot-PDF-v1.0.5.apk`
-* **Description:** Continuous single-page canvas and paginated A4 screenshot-to-PDF generation with memory-safe downsampling and native system sharing ingestion.
-
-<p align="center">
-<a href=""><img src="https://raw.githubusercontent.com/junksidetm/assests/d8774837b8c8658389ea37193a77a9a100414bc5/Images/badges/SVG%20-%20Version/Android%20Direct%20Link%20Frame.svg
-" width=250>
-</p>
+### 1. LongShotPDF *(Graduated → Standalone Repo)*
+* **Repository:** [junksidetm/LongShotPDF](https://github.com/junksidetm/LongShotPDF)
+* **Latest Release:** [`v2.0.0`](https://github.com/junksidetm/LongShotPDF/releases/tag/v2.0.0)
+* **Description:** Graduated out of `testing-ground` into its own dedicated repository with strip-tiled PDF rendering, smart layout auto-selection, and non-destructive crop/rotate/flip editing.
 
 ### 2. [Pix Material You Icon Pack Mod/](Pix%20Material%20You%20Icon%20Pack%20Mod/)
 * **Type:** Android Themed Icon Mod & Builder

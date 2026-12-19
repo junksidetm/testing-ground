@@ -407,3 +407,11 @@
   - `stripWriteGrant(Intent)` injection confirmed in CI log (`gjb.smali`, 2 call sites).
   - **Share → WhatsApp:** Opened `com.whatsapp/.contact.ui.picker.ExternalShareAlias` (**"Send to…"**) cleanly with **0 crashes** and **0 `SecurityException` / `safeStartActivity` errors** in `logcat`.
   - Earlier check confirmed Timeline, Photo Viewer, Video Playback, Details, Photo Editor (`Filter`/`Adjust`/`Crop`), More Menu, Albums, Search, Settings, Filter, and Share Sheet UI all passed with 0 crashes.
+
+---
+### [Graduation: LongShotPDF -> Dedicated Repository junksidetm/LongShotPDF] - 2026-12-20 00:59:00 IST
+- **Status:** Completed (Migrated & Released as `v2.0.0`)
+- **New Repository:** [https://github.com/junksidetm/LongShotPDF](https://github.com/junksidetm/LongShotPDF) ([Release `v2.0.0`](https://github.com/junksidetm/LongShotPDF/releases/tag/v2.0.0))
+- **Actions Performed:**
+  - Removed `LongShotPDF/` directory and obsolete CI workflows (`build-longshot-pdf.yml`, `verify-longshot-pdf.yml`, `release.yml`).
+  - Updated `README.md`, `settings.gradle.kts`, and `.github/workflows/build-all-apps.yml` to remove `LongShotPDF` build targets and point to the standalone repository.
