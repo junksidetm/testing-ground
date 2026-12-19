@@ -86,6 +86,23 @@ AUTH_URI_RE = re.compile(
 AUTH_SLASH_RE = re.compile(
     r"^(" + "|".join(re.escape(a) for a in AUTHS_DESC) + r")(/.*)$"
 )
+COLON_PKG_RE = re.compile(r"(?:^|:)" + re.escape(ORIG_PKG) + r"(?=$|:)")
+
+
+def map_authority(auth: str) -> str:
+    """Keep <packageName>.<suffix> authorities aligned with runtime getPackageName() calls."""
+    prefix = ORIG_PKG + "."
+    if auth.startswith(prefix):
+        return NEW_PKG + auth[len(ORIG_PKG):]
+    return auth + AUTH_SUFFIX
+
+
+def map_permission(perm: str) -> str:
+    """Keep <packageName>.<suffix> permissions (e.g. AndroidX DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION) aligned."""
+    prefix = ORIG_PKG + "."
+    if perm.startswith(prefix):
+        return NEW_PKG + perm[len(ORIG_PKG):]
+    return perm + AUTH_SUFFIX
 
 ANDROID_NS = "http://schemas.android.com/apk/res/android"
 COMPONENT_TAGS = {"application", "activity", "activity-alias", "service", "receiver", "provider"}
@@ -265,7 +282,7 @@ def patch_android_manifest(manifest_path: Path) -> dict[str, int]:
 
                     elif el_name == "provider" and aname == "authorities":
                         parts = [
-                            (a + AUTH_SUFFIX if a in AUTH_SET else a)
+                            (map_authority(a) if a in AUTH_SET else a)
                             for a in cur_val.split(";")
                         ]
                         candidate = ";".join(parts)
@@ -278,11 +295,11 @@ def patch_android_manifest(manifest_path: Path) -> dict[str, int]:
                         or aname in PERM_REF_ATTRS
                     ):
                         if cur_val in PERM_SET:
-                            new_val = cur_val + AUTH_SUFFIX
+                            new_val = map_permission(cur_val)
                             stats["permissions"] += 1
 
                     elif el_name == "meta-data" and aname == "value" and "content://" in cur_val:
-                        candidate = AUTH_URI_RE.sub(lambda m: f"{m.group(1)}{m.group(2)}{AUTH_SUFFIX}", cur_val)
+                        candidate = AUTH_URI_RE.sub(lambda m: f"{m.group(1)}{map_authority(m.group(2))}", cur_val)
                         if candidate != cur_val:
                             new_val = candidate
                             stats["metadata_uris"] += 1
@@ -308,8 +325,10 @@ def rewrite_smali_string(s: str) -> str:
         return s
     if s == ORIG_PKG:
         return NEW_PKG
-    if s in PERM_SET or s in AUTH_SET:
-        return s + AUTH_SUFFIX
+    if s in PERM_SET:
+        return map_permission(s)
+    if s in AUTH_SET:
+        return map_authority(s)
 
     changed = s
     if "/Android/data/com.coloros.gallery3d/" in changed:
@@ -318,11 +337,14 @@ def rewrite_smali_string(s: str) -> str:
         changed = changed[:-len(ORIG_PKG)] + NEW_PKG
 
     if "content://" in changed:
-        changed = AUTH_URI_RE.sub(lambda m: f"{m.group(1)}{m.group(2)}{AUTH_SUFFIX}", changed)
+        changed = AUTH_URI_RE.sub(lambda m: f"{m.group(1)}{map_authority(m.group(2))}", changed)
     else:
         m = AUTH_SLASH_RE.match(changed)
         if m:
-            changed = f"{m.group(1)}{AUTH_SUFFIX}{m.group(2)}"
+            changed = f"{map_authority(m.group(1))}{m.group(2)}"
+        elif ":" in changed and COLON_PKG_RE.search(changed):
+            parts = changed.split(":")
+            changed = ":".join(NEW_PKG if p == ORIG_PKG else p for p in parts)
 
     return changed
 

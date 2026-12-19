@@ -353,3 +353,21 @@
   - Binary AXML & Smali Patcher: `{'package': 1, 'authorities': 38, 'permissions': 17, 'metadata_uris': 3}` and `285` smali string rewrites across `177` files (`17` dex folders / `114,195` smali files scanned).
   - Signed APK: `Oppo-Photos-v17.10.10-Morphe.apk` (`396,130,092` bytes, `zipalign` 4-byte page-aligned, `apksigner` v3 verified).
   - Device Verification (`95H6KNVWKV6XU8ZT`, Android 15 / RMX3780): Cleanly installed side-by-side (`morphe.coloros.gallery3d`, `versionCode 17010010`) alongside stock `com.coloros.gallery3d` (`15.80.18_sp1`), launched `MainActivity` & `SettingsActivity` smoothly with zero crash logcat entries (`logcat -b crash -d` empty).
+
+
+---
+### [OPPO Photos Morphe Clone Sharing Fix v17.10.10] - 2026-12-19 23:47:00 IST
+- **Status:** Patched & Rebuilding on CI
+- **Target Scope:** `Oppo-Photos-Mod/patch_gallery.py`
+- **Root Cause (Verified via CI Diagnostic Run [#50522209748](https://github.com/junksidetm/testing-ground/actions/runs/50522209748) on `com.coloros.gallery3d_17.10.10`):**
+  - Four providers build their authorities dynamically at runtime via `<packageName> + <suffix>` rather than hardcoded full authority strings:
+    - `FileShareHelper.smali` (`".FileShareProvider"`) -> resolved to `morphe.coloros.gallery3d.FileShareProvider`
+    - `com/oplus/aiunit/vision/j9c0.smali` (`".fileProvider"`) -> resolved to `morphe.coloros.gallery3d.fileProvider`
+    - `LogFileTransmitter.smali` (`".hlog.FILEPROVIDER"`) -> resolved to `morphe.coloros.gallery3d.hlog.FILEPROVIDER`
+    - `DmpSdkDictManager.smali` (`".custom.DictProvider"`) -> resolved to `morphe.coloros.gallery3d.custom.DictProvider`
+  - Previously, `patch_gallery.py` appended `.gallery.morphe` to `com.coloros.gallery3d.<suffix>`, causing a mismatch with runtime `FileProvider.getUriForFile(...)` calls during photo sharing.
+  - Additionally, colon-separated allowlist strings containing `com.coloros.gallery3d` (e.g. `com/oplus/aiunit/vision/llc.smali`) were not rewritten.
+- **Fix Applied:**
+  - Added `map_authority()` and `map_permission()` in `Oppo-Photos-Mod/patch_gallery.py` so `com.coloros.gallery3d.<suffix>` authorities and permissions (including `DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION`) map to `morphe.coloros.gallery3d.<suffix>`, matching runtime `getPackageName()` concatenations while staying isolated from stock `com.coloros.gallery3d`.
+  - Updated `rewrite_smali_string()` to also rewrite `com.coloros.gallery3d` tokens inside colon-delimited allowlist strings (`COLON_PKG_RE`).
+  - Removed temporary `.github/workflows/diagnose-oppo-photos.yml`.
