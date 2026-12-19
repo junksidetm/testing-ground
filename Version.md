@@ -371,3 +371,14 @@
   - Added `map_authority()` and `map_permission()` in `Oppo-Photos-Mod/patch_gallery.py` so `com.coloros.gallery3d.<suffix>` authorities and permissions (including `DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION`) map to `morphe.coloros.gallery3d.<suffix>`, matching runtime `getPackageName()` concatenations while staying isolated from stock `com.coloros.gallery3d`.
   - Updated `rewrite_smali_string()` to also rewrite `com.coloros.gallery3d` tokens inside colon-delimited allowlist strings (`COLON_PKG_RE`).
   - Removed temporary `.github/workflows/diagnose-oppo-photos.yml`.
+
+---
+### [OPPO Photos Morphe Clone Sharing Fix v17.10.10 CI Verification] - 2026-12-19 23:50:00 IST
+- **Status:** Completed (100% Built, Zipaligned & Signed on CI; Ready for On-Device Share Retest)
+- **Target Scope:** `Oppo-Photos-Mod/patch_gallery.py`
+- **Workflow Run:** [Run #50522602783](https://github.com/junksidetm/testing-ground/actions/runs/50522602783) (`conclusion: success`)
+- **Verification Results:**
+  - Binary AXML & Smali Patcher: `{'package': 1, 'components': 0, 'authorities': 38, 'permissions': 17, 'metadata_uris': 3}` and `286` smali string rewrites across `178` files (`17` dex folders / `114,195` smali files scanned — `+1` file/rewrite vs `45965348092` from `COLON_PKG_RE`).
+  - `zipalign` 4-byte page alignment verified; APK Signature Scheme v3 verified.
+  - Artifact: `Oppo-Photos-v17.10.10-Morphe` (ID `17323831586`, `201,033,404` bytes compressed zip).
+  - Unmorphed-authority check passed (`0` residual unmorphed authorities in `AndroidManifest.xml`).
