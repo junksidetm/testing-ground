@@ -396,3 +396,14 @@
 - **Fix Applied:**
   - Added `patch_safe_start_activity_strip_write_grant()` to `Oppo-Photos-Mod/patch_gallery.py` injecting `stripWriteGrant(Intent)` right before both `Context.startActivity(...)` calls in `gjb.smali` to strip `FLAG_GRANT_WRITE_URI_PERMISSION` (`0x2`) while preserving `FLAG_GRANT_READ_URI_PERMISSION` (`0x1`) and all other flags.
   - Removed temporary `.github/workflows/inspect-share-flags.yml`.
+
+---
+### [OPPO Photos Morphe Clone Share Handoff v3 Live Verification] - 2026-12-20 00:30:00 IST
+- **Status:** Completed (100% Verified Live on RMX3780 — Share Fixed!)
+- **Target Scope:** `Oppo-Photos-Mod/patch_gallery.py` (`cfd21dd`)
+- **Workflow Run:** [Run #50525168527](https://github.com/junksidetm/testing-ground/actions/runs/50525168527) (Artifact ID `17324676857`)
+- **Live Device Verification (`95H6KNVWKV6XU8ZT`, Android 15 / RMX3780):**
+  - Clean reinstall (`morphe.coloros.gallery3d` `17.10.10`, `versionCode 17010010`) succeeded.
+  - `stripWriteGrant(Intent)` injection confirmed in CI log (`gjb.smali`, 2 call sites).
+  - **Share → WhatsApp:** Opened `com.whatsapp/.contact.ui.picker.ExternalShareAlias` (**"Send to…"**) cleanly with **0 crashes** and **0 `SecurityException` / `safeStartActivity` errors** in `logcat`.
+  - Earlier check confirmed Timeline, Photo Viewer, Video Playback, Details, Photo Editor (`Filter`/`Adjust`/`Crop`), More Menu, Albums, Search, Settings, Filter, and Share Sheet UI all passed with 0 crashes.
