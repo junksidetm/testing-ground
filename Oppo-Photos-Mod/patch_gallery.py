@@ -401,6 +401,66 @@ def patch_smali_tree(root: Path) -> dict[str, int]:
     }
 
 
+def patch_safe_start_activity_strip_write_grant(root: Path) -> dict[str, int]:
+    """
+    Strip FLAG_GRANT_WRITE_URI_PERMISSION (0x2) right before ContextExt.safeStartActivity launches
+    an Intent. Stock com.coloros.gallery3d holds WRITE_MEDIA_IMAGES (GRANTED_BY_ROLE); the isolated
+    clone only holds READ_MEDIA_IMAGES, so Android 15's UriGrantsManagerService rejects ACTION_SEND
+    when FLAG_GRANT_WRITE_URI_PERMISSION is set on content://media/... URIs.
+    """
+    helper_name = "stripWriteGrant"
+    helper_code = (
+        "\n.method public static stripWriteGrant(Landroid/content/Intent;)V\n"
+        "    .locals 2\n\n"
+        "    if-nez p0, :cond_0\n\n"
+        "    return-void\n\n"
+        "    :cond_0\n"
+        "    invoke-virtual {p0}, Landroid/content/Intent;->getFlags()I\n\n"
+        "    move-result v0\n\n"
+        "    and-int/lit8 v1, v0, 0x2\n\n"
+        "    if-eqz v1, :cond_1\n\n"
+        "    and-int/lit8 v0, v0, -0x3\n\n"
+        "    invoke-virtual {p0, v0}, Landroid/content/Intent;->setFlags(I)Landroid/content/Intent;\n\n"
+        "    :cond_1\n"
+        "    return-void\n"
+        ".end method\n"
+    )
+    target_re = re.compile(
+        r"^([ \t]*invoke-virtual \{p0, p1(?:, p2)?\}, Landroid/content/Context;->startActivity\("
+        r"Landroid/content/Intent;(?:Landroid/os/Bundle;)?\)V\s*)$",
+        re.MULTILINE,
+    )
+    patched_files = 0
+    call_sites = 0
+
+    for sdir in sorted(p for p in root.iterdir() if p.is_dir() and p.name.startswith("smali")):
+        for dirpath, _, filenames in os.walk(sdir):
+            for fname in filenames:
+                if not fname.endswith(".smali"):
+                    continue
+                fpath = Path(dirpath) / fname
+                text = fpath.read_text(encoding="utf-8", errors="surrogateescape")
+                if '"safeStartActivity, e = "' not in text:
+                    continue
+                if helper_name in text:
+                    continue
+                cls_match = re.search(r"^\.class\b.*?\s(L[^;\s]+;)\s*$", text, re.MULTILINE)
+                if not cls_match:
+                    continue
+                cls_desc = cls_match.group(1)
+                # Log Share/flag context if needed and inject call before startActivity
+                call_stmt = f"    invoke-static {{p1}}, {cls_desc}->{helper_name}(Landroid/content/Intent;)V\n\n"
+                new_text, count = target_re.subn(lambda m: call_stmt + m.group(1), text)
+                if count > 0:
+                    new_text = new_text + helper_code
+                    fpath.write_text(new_text, encoding="utf-8", errors="surrogateescape")
+                    patched_files += 1
+                    call_sites += count
+                    print(f"Injected stripWriteGrant into {fpath} ({cls_desc}, {count} call sites)")
+
+    return {"files_patched": patched_files, "call_sites": call_sites}
+
+
 def main() -> int:
     if len(sys.argv) < 2:
         print("Usage: patch_gallery.py <decompiled_apk_dir_or_manifest.bin>", file=sys.stderr)
@@ -421,6 +481,8 @@ def main() -> int:
     print("Manifest patched:", m_stats)
     s_stats = patch_smali_tree(target)
     print("Smali patched:", s_stats)
+    g_stats = patch_safe_start_activity_strip_write_grant(target)
+    print("Share grant patched:", g_stats)
     return 0
 
 

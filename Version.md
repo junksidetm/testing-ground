@@ -382,3 +382,17 @@
   - `zipalign` 4-byte page alignment verified; APK Signature Scheme v3 verified.
   - Artifact: `Oppo-Photos-v17.10.10-Morphe` (ID `17323831586`, `201,033,404` bytes compressed zip).
   - Unmorphed-authority check passed (`0` residual unmorphed authorities in `AndroidManifest.xml`).
+
+---
+### [OPPO Photos Morphe Clone Share Handoff Root Cause & Fix v17.10.10] - 2026-12-20 00:13:00 IST
+- **Status:** Patched & Rebuilding on CI
+- **Target Scope:** `Oppo-Photos-Mod/patch_gallery.py`
+- **Live Device Diagnosis (`95H6KNVWKV6XU8ZT`, Android 15 / RMX3780, Run [#50522602783](https://github.com/junksidetm/testing-ground/actions/runs/50522602783) installed):**
+  - Timeline, Photo Viewer, Video Playback, Photo Details, Photo Editor (`Filter`/`Adjust`/`Crop`), More Menu, Albums, Search, Settings, Filter, and Share Sheet UI (`GalleryShareInnerActivity`) all passed with **0 crashes**.
+  - Sharing to **WhatsApp**, **Messages**, **Quick Share**, and **Bluetooth** all bounced back to the photo (on both internal storage `external_primary` and SD card `08cd-1316`) with:
+    `E ContextExt: safeStartActivity, e = UID 10169 does not have permission to content://media/... [user 0]`
+  - Live `appops` comparison proved stock `com.coloros.gallery3d` holds `WRITE_MEDIA_IMAGES: allow` (`GRANTED_BY_ROLE`), while the clone holds `READ_MEDIA_IMAGES: allow`, `WRITE_MEDIA_IMAGES: deny`, `MANAGE_EXTERNAL_STORAGE: default`.
+  - CI Inspection Run [#50524928943](https://github.com/junksidetm/testing-ground/actions/runs/50524928943) located `ContextExt.safeStartActivity` in `dec/smali_classes2/com/oplus/aiunit/vision/gjb.smali` (2 `startActivity` call sites: `L254`, `L332`).
+- **Fix Applied:**
+  - Added `patch_safe_start_activity_strip_write_grant()` to `Oppo-Photos-Mod/patch_gallery.py` injecting `stripWriteGrant(Intent)` right before both `Context.startActivity(...)` calls in `gjb.smali` to strip `FLAG_GRANT_WRITE_URI_PERMISSION` (`0x2`) while preserving `FLAG_GRANT_READ_URI_PERMISSION` (`0x1`) and all other flags.
+  - Removed temporary `.github/workflows/inspect-share-flags.yml`.
