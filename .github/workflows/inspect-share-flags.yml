@@ -27,7 +27,7 @@ jobs:
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
-          mkdir -p dl && gh release download "${{ inputs.base_tag }}" --pattern "*gallery3d*.apk" --dir dl/
+          mkdir -p dl && gh release download "${{ inputs.base_tag }}" --repo "${{ github.repository }}" --pattern "*gallery3d*.apk" --dir dl/
           mv "$(find dl -name '*.apk' | head -n 1)" base.apk
           export _JAVA_OPTIONS="-Xmx6g"
           apktool d -r -f base.apk -o dec
