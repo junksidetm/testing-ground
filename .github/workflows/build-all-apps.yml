@@ -109,7 +109,7 @@ jobs:
           echo "RELEASE_TITLE=$RELEASE_TITLE" >> $GITHUB_OUTPUT
 
       # -------------------------------------------------------------------------
-      # Note: LongShotPDF graduated to https://github.com/junksidetm/LongShotPDF
+      # Note: LongShotPDF graduated to https://github.com/mrdarksidetm/LongShotPDF
       # -------------------------------------------------------------------------
 
       # -------------------------------------------------------------------------

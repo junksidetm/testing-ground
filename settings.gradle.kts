@@ -1,2 +1,2 @@
 rootProject.name = "testing-ground"
-// LongShotPDF graduated to https://github.com/junksidetm/LongShotPDF
+// LongShotPDF graduated to https://github.com/mrdarksidetm/LongShotPDF

@@ -12,8 +12,8 @@ A multi-application incubation, testing, and reverse-engineering hub for Android
 Each application in this repository is maintained inside its own self-contained folder:
 
 ### 1. LongShotPDF *(Graduated → Standalone Repo)*
-* **Repository:** [junksidetm/LongShotPDF](https://github.com/junksidetm/LongShotPDF)
-* **Latest Release:** [`v2.0.0`](https://github.com/junksidetm/LongShotPDF/releases/tag/v2.0.0)
+* **Repository:** [mrdarksidetm/LongShotPDF](https://github.com/junksidetm/LongShotPDF)
+* **Latest Release:** [`v2.0.0`](https://github.com/mrdarksidetm/LongShotPDF/releases/tag/v2.0.0)
 * **Description:** Graduated out of `testing-ground` into its own dedicated repository with strip-tiled PDF rendering, smart layout auto-selection, and non-destructive crop/rotate/flip editing.
 
 ### 2. [Pix Material You Icon Pack Mod/](Pix%20Material%20You%20Icon%20Pack%20Mod/)
@@ -24,7 +24,7 @@ Each application in this repository is maintained inside its own self-contained 
 * **Description:** Dynamic theming modding suite injecting custom vector and monochrome icons for unsupported regional apps.
 
 <p align="center">
-<a href=""><img src="https://raw.githubusercontent.com/junksidetm/assests/d8774837b8c8658389ea37193a77a9a100414bc5/Images/badges/SVG%20-%20Version/Android%20Direct%20Link%20Frame.svg
+<a href=""><img src="https://raw.githubusercontent.com/mrdarksidetm/assests/d8774837b8c8658389ea37193a77a9a100414bc5/Images/badges/SVG%20-%20Version/Android%20Direct%20Link%20Frame.svg
 " width=250>
 </p>
 
