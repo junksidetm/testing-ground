@@ -1,12 +1,13 @@
-# Bookworm Windows — Clean-Room Pure Rust eBook Reader
+# Bookworm Windows — Pure Rust Zero-WebView2 eBook Reader
 
 [package]
 name = "bookworm-windows"
-version = "0.1.0"
+version = "0.2.0"
 edition = "2021"
 license = "Apache-2.0"
 description = "Lightweight, zero-WebView2 native eBook reader for Windows 11 built in pure Rust"
 repository = "https://github.com/mrdarksidetm/testing-ground"
+build = "build.rs"
 
 [[bin]]
 name = "bookworm"
@@ -15,8 +16,13 @@ path = "src/main.rs"
 [dependencies]
 eframe = { version = "0.31.1", default-features = false, features = ["glow", "default_fonts"] }
 egui = "0.31.1"
+quick-xml = "0.37"
 rfd = "0.15"
 rusqlite = { version = "0.32", features = ["bundled"] }
+zip = { version = "2.2", default-features = false, features = ["deflate"] }
+
+[target.'cfg(windows)'.build-dependencies]
+winresource = "0.1"
 
 [profile.release]
 opt-level = "s"

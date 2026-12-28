@@ -431,3 +431,19 @@
   - Added `.github/workflows/build-bookworm-windows.yml` running on `windows-latest` with `Swatinem/rust-cache@v2`, `cargo test`, `cargo clippy --all-targets -- -D warnings`, release build, portable ZIP packaging (`Bookworm-Windows-v0.1.0.zip`), and tag-aligned GitHub Releases (`v<Version>`).
 - **Backup & Mirror Mandate:**
   - Committed and synchronized to both `origin` (`mrdarksidetm/testing-ground`, signed with `id_ed25519_signing`) and `backup` (`junksidetm/testing-ground`, signed with `id_ed25519_junksidetm`).
+
+
+---
+### [Phase 2 + MSI Packaging: Bookworm Windows v0.2.0] - 2026-12-29 00:02:00 IST
+- **Status:** Implemented & Pushing to Windows CI (`v0.2.0`)
+- **Publisher / Metadata:** Set **Publisher / Manufacturer / CompanyName** to **`Abhijeet Yadav`** in both `bookworm-windows/wix/Package.wxs` (WiX v5 `.msi` installer) and `bookworm-windows/build.rs` (`winresource` embedded PE metadata).
+- **Installer Format:** Switched artifact from portable ZIP to **per-user Windows Installer (`.msi`)** (`Bookworm-Windows-v0.2.0.msi`, `Scope="perUser"`, HKCU KeyPaths, Start Menu shortcut, clean upgrade & uninstall — no Developer Mode required unlike unsigned MSIX).
+- **Readers Implemented:**
+  - `src/text_extract.rs`: Lightweight HTML/XHTML → structured `TextBlock` extractor (`Heading`, `Paragraph`, `Quote`, `ListItem`), entity decoding, skips `<script>`/`<style>`/`<head>`.
+  - `src/epub.rs`: Lazy EPUB reader (`zip 2.2` deflate-only + `quick-xml 0.37`) parsing OPF metadata/manifest/spine and loading only the active chapter into RAM.
+  - `src/fb2.rs`: FictionBook (`.fb2`) reader producing unified `TextBlock` content.
+- **Reader UX & Persistence:**
+  - `src/db.rs`: Automatic EPUB/FB2 metadata extraction on import, reading progress persistence (`current_page`, `total_pages`, `progress_percent`), bookmark CRUD (`add`/`list`/`delete`), and persisted preferences (`theme`, `font_size`).
+  - `src/app.rs`: Distraction-free reading view with Light/Sepia/Dark themes, `A-`/`A+` font size, Contents & Bookmarks sidebar, keyboard shortcuts (`←`/`→`, `Ctrl+B`, `Esc`), CLI file open support, and immediate memory drop when returning to Library.
+- **CI/CD:** Updated `.github/workflows/build-bookworm-windows.yml` with .NET 8 + WiX Toolset v5 to build and upload `Bookworm-Windows-v0.2.0.msi`.
+- **Dual-Account Sync:** Pushed to both `origin` (`mrdarksidetm/testing-ground`) and `backup` (`junksidetm/testing-ground`).

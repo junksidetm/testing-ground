@@ -25,7 +25,7 @@ permissions:
 
 jobs:
   build-windows:
-    name: Test, Clippy & Build Windows x64
+    name: Test, Clippy & Build Windows MSI
     runs-on: windows-latest
     timeout-minutes: 25
     defaults:
@@ -46,6 +46,19 @@ jobs:
         with:
           workspaces: bookworm-windows
 
+      - name: Setup .NET 8 for WiX MSI packager
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '8.x'
+
+      - name: Install WiX Toolset
+        shell: pwsh
+        run: |
+          if (-not (Get-Command wix -ErrorAction SilentlyContinue)) {
+            dotnet tool install --global wix --version 5.*
+          }
+          wix --version
+
       - name: Read package version
         id: version
         shell: pwsh
@@ -64,28 +77,26 @@ jobs:
       - name: Build release binary (low-RAM / small size profile)
         run: cargo build --release
 
-      - name: Package portable ZIP
+      - name: Build Windows MSI Installer (Publisher = Abhijeet Yadav)
         id: pkg
         shell: pwsh
         run: |
           $ver = "${{ steps.version.outputs.version }}"
-          $stage = "dist/Bookworm-Windows-v$ver"
-          New-Item -ItemType Directory -Force -Path $stage | Out-Null
-          Copy-Item "target/release/bookworm.exe" "$stage/bookworm.exe"
-          Copy-Item "README.md" "$stage/README.md"
-          Copy-Item "../LICENSE" "$stage/LICENSE"
-          $zipPath = "dist/Bookworm-Windows-v$ver.zip"
-          Compress-Archive -Path "$stage/*" -DestinationPath $zipPath -Force
-          "zip_path=bookworm-windows/$zipPath" | Out-File -FilePath $env:GITHUB_OUTPUT -Append
-          "zip_name=Bookworm-Windows-v$ver.zip" | Out-File -FilePath $env:GITHUB_OUTPUT -Append
-          $sizeMB = [math]::Round((Get-Item "target/release/bookworm.exe").Length / 1MB, 2)
-          Write-Host "Built bookworm.exe: $sizeMB MB"
+          New-Item -ItemType Directory -Force -Path dist | Out-Null
+          $msiPath = "dist/Bookworm-Windows-v$ver.msi"
+          wix build wix/Package.wxs -arch x64 -d ProductVersion=$ver -d ExePath="target/release/bookworm.exe" -o $msiPath
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          $exeMB = [math]::Round((Get-Item "target/release/bookworm.exe").Length / 1MB, 2)
+          $msiMB = [math]::Round((Get-Item $msiPath).Length / 1MB, 2)
+          Write-Host "Built bookworm.exe: $exeMB MB | MSI: $msiMB MB"
+          "msi_path=bookworm-windows/$msiPath" | Out-File -FilePath $env:GITHUB_OUTPUT -Append
+          "msi_name=Bookworm-Windows-v$ver.msi" | Out-File -FilePath $env:GITHUB_OUTPUT -Append
 
-      - name: Upload portable artifact
+      - name: Upload MSI artifact
         uses: actions/upload-artifact@v4
         with:
           name: Bookworm-Windows-v${{ steps.version.outputs.version }}
-          path: ${{ steps.pkg.outputs.zip_path }}
+          path: ${{ steps.pkg.outputs.msi_path }}
           retention-days: 30
 
       - name: Publish GitHub Release
@@ -94,9 +105,10 @@ jobs:
         with:
           tag_name: v${{ steps.version.outputs.version }}
           name: v${{ steps.version.outputs.version }}
-          files: ${{ steps.pkg.outputs.zip_path }}
+          files: ${{ steps.pkg.outputs.msi_path }}
           body: |
-            Clean-room pure Rust eBook reader for Windows 11 (`v${{ steps.version.outputs.version }}`).
-            - Zero WebView2 / Chromium overhead
-            - OpenGL (`glow`) renderer safe on older GPUs (e.g. Intel Haswell HD 4400)
-            - Portable ZIP: extract and run `bookworm.exe`
+            Pure Rust eBook reader for Windows 11 (`v${{ steps.version.outputs.version }}`).
+            - **Publisher:** Abhijeet Yadav
+            - **Format:** Windows Installer (`.msi`, per-user install, Start Menu shortcut, clean uninstall)
+            - **Zero WebView2 / Chromium overhead** · OpenGL (`glow`) renderer safe on older GPUs (Intel Haswell HD 4400)
+            - **Readers:** Lazy EPUB (chapter-by-chapter) & FB2 + SQLite library, bookmarks, progress, Light/Sepia/Dark themes
