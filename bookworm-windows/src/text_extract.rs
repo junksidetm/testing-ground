@@ -173,6 +173,12 @@ fn decode_common_html_entities(s: &str) -> String {
         .replace("&lsquo;", "‘")
         .replace("&rsquo;", "’")
         .replace("&copy;", "©")
+        .replace("&lt;", "<")
+        .replace("&gt;", ">")
+        .replace("&quot;", "\"")
+        .replace("&apos;", "'")
+        .replace("&#39;", "'")
+        .replace("&amp;", "&")
 }
 
 #[cfg(test)]
