@@ -461,3 +461,14 @@
   - `Bookworm-Windows-v0.2.0.msi`: **`1.99 MB`** (per-user WiX v5 Windows Installer, `Manufacturer="Abhijeet Yadav"`, Start Menu shortcut, clean upgrade & uninstall)
 - **Quality Checks Passed:** `cargo test` (7/7 unit tests passing, including fixed HTML+XML entity decoding), `cargo clippy --all-targets -- -D warnings` (zero warnings).
 - **Previous Milestones:** Fixed `E0716` temporary borrow (`043b264`), fixed mixed HTML/XML entity decoding (`01de4d5`), and fixed `clippy::manual_checked_ops` / `clippy::bytes_nth` (`5c261ab`).
+
+
+---
+### [Graduation: Bookworm Windows -> Dedicated Repos mrdarksidetm/bookworm-windows & junksidetm/bookworm-windows] - 2026-12-29 00:36:00 IST
+- **Status:** Completed (Migrated to Standalone Repo; `v0.3.0` building in standalone CI)
+- **Main Repository:** [https://github.com/mrdarksidetm/bookworm-windows](https://github.com/mrdarksidetm/bookworm-windows)
+- **Backup Repository:** [https://github.com/junksidetm/bookworm-windows](https://github.com/junksidetm/bookworm-windows)
+- **Final Incubated Release in `testing-ground`:** [`v0.2.0`](https://github.com/mrdarksidetm/testing-ground/releases/tag/v0.2.0) (`Bookworm-Windows-v0.2.0.msi`, `2,084,864` bytes, SHA-256 `a578b7f44b0999795d19570c84611bd598af9f031bb95e869308f3866c749a3f`)
+- **Actions Performed:**
+  - Retired `bookworm-windows/` directory and `.github/workflows/build-bookworm-windows.yml` from `testing-ground`.
+  - Updated `README.md` to point to the standalone repositories.

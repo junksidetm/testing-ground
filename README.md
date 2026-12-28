@@ -37,13 +37,11 @@ Each application in this repository is maintained inside its own self-contained 
 * **Artifact:** `Paisa-Unrestricted-v6.0.0.apk`
 * **Description:** Clean-room privacy-first expense tracker with zero PairIP tamper locks, zero paywalls, local Wi-Fi Desktop Web Companion (`port 8080`), authentic Google Sans Flex variable typography, and unrestricted accounts, budgets, and goals.
 
-### 4. [bookworm-windows/](bookworm-windows/)
-* **Type:** Lightweight eBook Reader for Windows 11 (Pure Rust)
-* **Publisher:** Abhijeet Yadav
-* **Framework:** Pure Rust (`eframe`/`egui` with OpenGL `glow` backend + bundled SQLite + `zip` + `quick-xml`)
-* **Current Version:** `v0.2.0`
-* **Artifact:** `Bookworm-Windows-v0.2.0.msi` (WiX Windows Installer, per-user)
-* **Description:** Zero-WebView2, low-RAM native eBook reader designed for older Windows 11 machines (including Intel Haswell HD 4400). Ships with lazy EPUB & FB2 readers, bookmarks, progress tracking, and Light/Sepia/Dark themes. Built 100% remotely on GitHub Actions (`windows-latest`).
+### 4. Bookworm Windows *(Graduated → Standalone Repo)*
+* **Repository (Main):** [mrdarksidetm/bookworm-windows](https://github.com/junksidetm/bookworm-windows)
+* **Repository (Backup):** [junksidetm/bookworm-windows](https://github.com/junksidetm/bookworm-windows)
+* **Latest Incubated Release:** [`v0.2.0`](https://github.com/mrdarksidetm/testing-ground/releases/tag/v0.2.0) (`Bookworm-Windows-v0.2.0.msi`)
+* **Description:** Graduated out of `testing-ground` into its own dedicated repository with pure Rust (`eframe`/`egui` OpenGL `glow`), PDFium PDF reader, CBZ comic reader, in-app auto-updater, and per-user Windows `.msi` installer (`Publisher: Abhijeet Yadav`).
 
 ## 🚀 Universal Multi-App Release Model
 
