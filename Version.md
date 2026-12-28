@@ -447,3 +447,17 @@
   - `src/app.rs`: Distraction-free reading view with Light/Sepia/Dark themes, `A-`/`A+` font size, Contents & Bookmarks sidebar, keyboard shortcuts (`←`/`→`, `Ctrl+B`, `Esc`), CLI file open support, and immediate memory drop when returning to Library.
 - **CI/CD:** Updated `.github/workflows/build-bookworm-windows.yml` with .NET 8 + WiX Toolset v5 to build and upload `Bookworm-Windows-v0.2.0.msi`.
 - **Dual-Account Sync:** Pushed to both `origin` (`mrdarksidetm/testing-ground`) and `backup` (`junksidetm/testing-ground`).
+
+
+---
+### [CI Verification: Bookworm Windows v0.2.0 MSI Build Green on Both Accounts] - 2026-12-29 00:19:00 IST
+- **Status:** Completed (100% Built, Tested, Clippy-Clean & Packaged as `.msi` on Both Accounts)
+- **Commit (`mrdarksidetm/testing-ground`):** `5c261ab`
+- **Workflow Runs:**
+  - `mrdarksidetm/testing-ground`: [Run #52361209484](https://github.com/mrdarksidetm/testing-ground/actions/runs/52361209484) (`success`) — Artifact `Bookworm-Windows-v0.2.0` (ID `18077513345`, `2,054,130` bytes)
+  - `junksidetm/testing-ground`: [Run #52361200560](https://github.com/junksidetm/testing-ground/actions/runs/52361200560) (`success`) — Artifact `Bookworm-Windows-v0.2.0` (ID `18078126172`, `2,055,004` bytes)
+- **Sizes & Packaging:**
+  - `bookworm.exe`: **`4.06 MB`** (release profile: `opt-level = "s"`, `lto = "fat"`, `codegen-units = 1`, `panic = "abort"`, `strip = true`)
+  - `Bookworm-Windows-v0.2.0.msi`: **`1.99 MB`** (per-user WiX v5 Windows Installer, `Manufacturer="Abhijeet Yadav"`, Start Menu shortcut, clean upgrade & uninstall)
+- **Quality Checks Passed:** `cargo test` (7/7 unit tests passing, including fixed HTML+XML entity decoding), `cargo clippy --all-targets -- -D warnings` (zero warnings).
+- **Previous Milestones:** Fixed `E0716` temporary borrow (`043b264`), fixed mixed HTML/XML entity decoding (`01de4d5`), and fixed `clippy::manual_checked_ops` / `clippy::bytes_nth` (`5c261ab`).
