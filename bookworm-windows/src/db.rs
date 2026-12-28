@@ -190,11 +190,9 @@ impl LibraryDb {
         current_page: usize,
         total_pages: usize,
     ) -> SqlResult<()> {
-        let pct = if total_pages == 0 {
-            0
-        } else {
-            (((current_page + 1).min(total_pages) * 100) / total_pages) as i64
-        };
+        let pct = ((current_page + 1).min(total_pages) * 100)
+            .checked_div(total_pages)
+            .unwrap_or(0) as i64;
         self.conn.execute(
             "UPDATE books
              SET current_page = ?1,

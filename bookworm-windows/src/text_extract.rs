@@ -57,7 +57,7 @@ pub fn extract_blocks_from_xhtml(html: &str) -> Vec<TextBlock> {
                     "script" | "style" | "head" | "title" => skip_depth += 1,
                     "h1" | "h2" | "h3" | "h4" | "h5" | "h6" if skip_depth == 0 => {
                         flush(&mut blocks, &mut current, heading_level, in_quote, in_list_item);
-                        heading_level = tag.bytes().nth(1).map(|b| b - b'0');
+                        heading_level = tag.as_bytes().get(1).copied().map(|b| b - b'0');
                     }
                     "p" | "div" | "section" | "article" if skip_depth == 0 => {
                         flush(&mut blocks, &mut current, heading_level, in_quote, in_list_item);
