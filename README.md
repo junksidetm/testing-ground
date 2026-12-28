@@ -37,6 +37,13 @@ Each application in this repository is maintained inside its own self-contained 
 * **Artifact:** `Paisa-Unrestricted-v6.0.0.apk`
 * **Description:** Clean-room privacy-first expense tracker with zero PairIP tamper locks, zero paywalls, local Wi-Fi Desktop Web Companion (`port 8080`), authentic Google Sans Flex variable typography, and unrestricted accounts, budgets, and goals.
 
+### 4. [bookworm-windows/](bookworm-windows/)
+* **Type:** Lightweight eBook Reader for Windows 11 (Clean-Room Apache-2.0)
+* **Framework:** Pure Rust (`eframe`/`egui` with OpenGL `glow` backend + bundled SQLite)
+* **Current Version:** `v0.1.0`
+* **Artifact:** `Bookworm-Windows-v0.1.0.zip`
+* **Description:** Zero-WebView2, low-RAM native eBook reader designed for older Windows 11 machines (including Intel Haswell HD 4400). Built 100% remotely on GitHub Actions (`windows-latest`).
+
 ## 🚀 Universal Multi-App Release Model
 
 This repository employs a unified multi-application delivery model:

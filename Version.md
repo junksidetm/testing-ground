@@ -415,3 +415,19 @@
 - **Actions Performed:**
   - Removed `LongShotPDF/` directory and obsolete CI workflows (`build-longshot-pdf.yml`, `verify-longshot-pdf.yml`, `release.yml`).
   - Updated `README.md`, `settings.gradle.kts`, and `.github/workflows/build-all-apps.yml` to remove `LongShotPDF` build targets and point to the standalone repository.
+
+
+---
+### [Phase 1 Incubation: Bookworm Windows (Pure Rust, Zero-WebView2)] - 2026-12-28 23:58:00 IST
+- **Status:** Scaffolded & Pending First Windows CI Build (`v0.1.0`)
+- **Target Scope:** `bookworm-windows/` & `.github/workflows/build-bookworm-windows.yml`
+- **Architecture & License:**
+  - Clean-room **Apache-2.0** pure Rust Windows 11 eBook reader inspired by the problem domain of `babluboy/bookworm` (zero GPL-3.0 upstream code/assets, zero AGPL-3.0 MuPDF).
+  - UI: `eframe`/`egui` `0.31.1` with **OpenGL (`glow`)** backend (no WebView2/Chromium RAM bloat, no Vulkan/`wgpu` requirement for older Intel Haswell HD 4400 GPUs, event-driven 0% idle CPU).
+  - Storage: `rusqlite` `0.32` (`bundled` SQLite) storing library metadata, bookmarks, and preferences in `%APPDATA%\Bookworm\library.sqlite3` with parameterized queries and unit tests.
+  - Native Win32 open-file picker via `rfd` `0.15` and drag-and-drop import.
+  - Release profile tuned for small binary & fast cold start (`opt-level = "s"`, `lto = "fat"`, `codegen-units = 1`, `panic = "abort"`, `strip = true`).
+- **CI/CD Pipeline:**
+  - Added `.github/workflows/build-bookworm-windows.yml` running on `windows-latest` with `Swatinem/rust-cache@v2`, `cargo test`, `cargo clippy --all-targets -- -D warnings`, release build, portable ZIP packaging (`Bookworm-Windows-v0.1.0.zip`), and tag-aligned GitHub Releases (`v<Version>`).
+- **Backup & Mirror Mandate:**
+  - Committed and synchronized to both `origin` (`mrdarksidetm/testing-ground`, signed with `id_ed25519_signing`) and `backup` (`junksidetm/testing-ground`, signed with `id_ed25519_junksidetm`).
