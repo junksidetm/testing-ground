@@ -273,8 +273,9 @@ fn join_zip_path(dir: &str, href: &str) -> String {
 }
 
 fn normalize_zip_path(raw: &str) -> String {
+    let slashes = raw.replace('\\', "/");
     let mut parts: Vec<&str> = Vec::new();
-    for seg in raw.replace('\\', "/").split('/') {
+    for seg in slashes.split('/') {
         match seg {
             "" | "." => {}
             ".." => {
